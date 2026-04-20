@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistemas de Vigilancia y Alerta · T.S. Coordinación en Emergencias</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0eeeb;
+    --bg-card: #f7f6f3;
+    --bg-dark: #e8e5e0;
+    --accent: #2d4a3e;
+    --accent2: #5c7a6e;
+    --accent3: #8fa89f;
+    --text: #1a1a18;
+    --text-muted: #5a5a54;
+    --text-light: #8a8a80;
+    --border: #d4d0c8;
+    --border-strong: #b8b4aa;
+    --tag-bg: #e2dfd8;
+    --highlight: #c8d8c8;
+    --highlight2: #d4c8b8;
+    --red: #7a3030;
+    --red-bg: #f0e4e4;
+    --orange: #7a5a20;
+    --orange-bg: #f0e8d8;
+    --yellow: #5a5a10;
+    --yellow-bg: #f0f0d8;
+    --green: #2d4a3e;
+    --green-bg: #dce8e0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--accent);
+    padding: 3rem 2rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.08);
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: 60px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .header-inner { max-width: 900px; margin: 0 auto; }
+  .header-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.75);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.75rem;
+    border-radius: 2px;
+    border: 1px solid rgba(255,255,255,0.15);
+    margin-bottom: 1rem;
+  }
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+  header h1 em {
+    font-style: italic;
+    color: rgba(255,255,255,0.7);
+  }
+  header p {
+    color: rgba(255,255,255,0.55);
+    font-size: 0.9rem;
+    font-weight: 300;
+    margin-top: 0.75rem;
+  }
+
+  /* ── NAV TABS ── */
+  .nav-wrapper {
+    background: var(--bg-dark);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-tabs {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    padding: 0.85rem 1.1rem;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .tab-btn:hover { color: var(--accent); }
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* ── MAIN ── */
+  main { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION TITLES ── */
+  .section-header {
+    margin-bottom: 1.75rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-light);
+    letter-spacing: 0.1em;
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+  .section-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.65rem;
+    color: var(--accent);
+    line-height: 1.2;
+  }
+  .section-header p {
+    margin-top: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+  }
+
+  /* ── CARDS ── */
+  .cards { display: grid; gap: 1rem; grid-template-columns: 1fr; margin-bottom: 1.5rem; }
+  .cards-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.25rem 1.4rem;
+  }
+  .card-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 0.5rem;
+  }
+  .card h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.05rem;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+  .card p {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* ── CONCEPT LIST ── */
+  .concept-list { list-style: none; display: grid; gap: 0.6rem; margin-bottom: 1.5rem; }
+  .concept-list li {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent2);
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    font-size: 0.86rem;
+    color: var(--text);
+  }
+  .concept-list li strong {
+    color: var(--accent);
+    display: block;
+    margin-bottom: 0.2rem;
+    font-size: 0.83rem;
+  }
+
+  /* ── ALERT LEVELS ── */
+  .alert-levels { display: grid; gap: 0.6rem; margin-bottom: 1.5rem; }
+  .alert-level {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    align-items: start;
+    gap: 0.75rem;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .alert-color {
+    padding: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Serif Display', serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .alert-level.verde .alert-color { background: var(--green-bg); color: var(--green); }
+  .alert-level.amarillo .alert-color { background: var(--yellow-bg); color: var(--yellow); }
+  .alert-level.naranja .alert-color { background: var(--orange-bg); color: var(--orange); }
+  .alert-level.rojo .alert-color { background: var(--red-bg); color: var(--red); }
+  .alert-text { padding: 0.75rem 0.75rem 0.75rem 0; }
+  .alert-text strong { font-size: 0.83rem; color: var(--text); display: block; margin-bottom: 0.2rem; }
+  .alert-text span { font-size: 0.81rem; color: var(--text-muted); }
+
+  /* ── INFO BOX ── */
+  .info-box {
+    background: var(--highlight);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.86rem;
+    color: var(--accent);
+  }
+  .info-box.warm { background: var(--highlight2); }
+
+  /* ── CASO PRÁCTICO ── */
+  .caso-wrapper { margin-bottom: 2rem; }
+  .caso {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+  .caso-header {
+    padding: 0.9rem 1.2rem;
+    background: var(--accent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .caso-header:hover { background: var(--accent2); }
+  .caso-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 0.95rem;
+    color: #fff;
+  }
+  .caso-subtitle {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.6);
+    margin-top: 0.15rem;
+    font-weight: 300;
+  }
+  .caso-toggle {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+  .caso-body { display: none; }
+  .caso-body.open { display: block; }
+  .caso-scenario {
+    padding: 1.1rem 1.2rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+  .caso-scenario strong { color: var(--text); }
+  .caso-solution {
+    padding: 1.1rem 1.2rem;
+    background: #f0f4f1;
+    font-size: 0.86rem;
+    color: var(--text);
+    line-height: 1.65;
+  }
+  .caso-solution-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.67rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+  .sol-steps { list-style: none; margin-top: 0.5rem; display: grid; gap: 0.4rem; }
+  .sol-steps li {
+    padding: 0.45rem 0.7rem;
+    background: rgba(45,74,62,0.07);
+    border-left: 2px solid var(--accent2);
+    border-radius: 2px;
+    font-size: 0.83rem;
+  }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; margin-bottom: 1.5rem; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+  }
+  thead tr { background: var(--accent); }
+  thead th {
+    padding: 0.65rem 0.9rem;
+    text-align: left;
+    color: #fff;
+    font-weight: 500;
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+  }
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:nth-child(even) { background: var(--bg-dark); }
+  tbody td {
+    padding: 0.6rem 0.9rem;
+    color: var(--text-muted);
+    vertical-align: top;
+  }
+  tbody td:first-child { color: var(--text); font-weight: 500; }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1.5rem 0;
+  }
+
+  /* ── TAGS ── */
+  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+  .tag {
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 0.25rem 0.6rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  /* ── FORMULA ── */
+  .formula-box {
+    background: var(--bg-dark);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 1rem 1.4rem;
+    text-align: center;
+    margin-bottom: 1.25rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 1.1rem;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+  .formula-note {
+    font-size: 0.78rem;
+    color: var(--text-light);
+    margin-top: 0.35rem;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--accent);
+    text-align: center;
+    padding: 1.25rem 2rem;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.5);
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  footer a {
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  footer a:hover { color: #fff; }
+
+  @media (max-width: 600px) {
+    .alert-level { grid-template-columns: 80px 1fr; }
+    .cards-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <span class="header-badge">T.S. Coordinación en Emergencias y Protección Civil</span>
+    <h1>Sistemas de Vigilancia y Alerta<br><em>para el Control de Riesgos</em></h1>
+  </div>
+</header>
+
+<div class="nav-wrapper">
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="showSection('introduccion', this)">Introducción</button>
+    <button class="tab-btn" onclick="showSection('sismica', this)">Sísmica</button>
+    <button class="tab-btn" onclick="showSection('volcanica', this)">Volcánica</button>
+    <button class="tab-btn" onclick="showSection('terreno', this)">Terreno</button>
+    <button class="tab-btn" onclick="showSection('meteorologica', this)">Meteorología</button>
+    <button class="tab-btn" onclick="showSection('incendios', this)">Incendios</button>
+    <button class="tab-btn" onclick="showSection('alerta', this)">Alerta Temprana</button>
+    <button class="tab-btn" onclick="showSection('cooperacion', this)">Cooperación</button>
+    <button class="tab-btn" onclick="showSection('casos', this)">Casos Prácticos</button>
+  </div>
+</div>
+
+<main>
+
+  <!-- ══════════════════════════════ INTRODUCCIÓN ══════════════════════════════ -->
+  <section class="section active" id="introduccion">
+    <div class="section-header">
+      <span class="section-num">01 · Visión General</span>
+      <h2>¿Qué son los sistemas de vigilancia y alerta?</h2>
+      <p>Herramientas técnicas e institucionales para detectar amenazas naturales y antrópicas antes de que causen daños irreversibles.</p>
+    </div>
+
+    <div class="info-box">
+      Los sistemas de vigilancia convierten datos brutos de sensores en <strong>avisos operativos</strong> para la protección civil, integrando tecnología, protocolos y cooperación institucional.
+    </div>
+
+    <div class="cards cards-2">
+      <div class="card">
+        <div class="card-label">Riesgos naturales</div>
+        <h3>Fenómenos geofísicos y meteorológicos</h3>
+        <p>Seísmos, erupciones volcánicas, deslizamientos, inundaciones, tormentas severas e incendios forestales.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Riesgos antrópicos y tecnológicos</div>
+        <h3>Actividades humanas e industriales</h3>
+        <p>Instalaciones peligrosas, actividades forestales de riesgo, infraestructuras críticas y procesos industriales.</p>
+      </div>
+    </div>
+
+    <div class="section-header" style="margin-top:1.75rem;">
+      <h2 style="font-size:1.2rem;">Principios fundamentales del sistema</h2>
+    </div>
+
+    <ul class="concept-list">
+      <li><strong>Detección temprana</strong>Identificar amenazas en su fase inicial maximiza las opciones de intervención y reduce los recursos necesarios.</li>
+      <li><strong>Integración multirriesgo</strong>Un único sistema centralizado que gestione varios tipos de amenaza de forma simultánea y coherente.</li>
+      <li><strong>Comunicación ágil y accesible</strong>Los avisos deben llegar a tiempo a toda la población, incluyendo personas con discapacidad o barreras lingüísticas.</li>
+      <li><strong>Coordinación interadministrativa</strong>La eficacia depende del trabajo conjunto entre municipios, comunidades autónomas, Estado y organismos técnicos.</li>
+      <li><strong>Mantenimiento continuo</strong>Los sistemas deben garantizar disponibilidad superior al 99,9 % mediante programas preventivos y correctivos.</li>
+    </ul>
+
+    <div class="divider"></div>
+    <div class="section-header">
+      <h2 style="font-size:1.2rem;">Organismos clave en España</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Organismo</th><th>Ámbito</th><th>Función principal</th></tr></thead>
+        <tbody>
+          <tr><td>IGN (Instituto Geográfico Nacional)</td><td>Sismicidad · Geodesia</td><td>Red Sísmica Nacional, datos geofísicos en tiempo real</td></tr>
+          <tr><td>AEMET</td><td>Meteorología</td><td>Predicción numérica, sistema de avisos por colores</td></tr>
+          <tr><td>CSIC</td><td>Investigación aplicada</td><td>Algoritmos IA, modelos numéricos, transferencia tecnológica</td></tr>
+          <tr><td>IGME</td><td>Geología</td><td>Mapas de riesgos geológicos, deslizamientos</td></tr>
+          <tr><td>Protección Civil (CCAA)</td><td>Operativo</td><td>Activación de planes de emergencia y evacuación</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════ SÍSMICA ══════════════════════════════ -->
+  <section class="section" id="sismica">
+    <div class="section-header">
+      <span class="section-num">02 · Riesgo Sísmico</span>
+      <h2>Detección de fenómenos sísmicos</h2>
+      <p>Redes, instrumentación y procesamiento automático para la localización de terremotos en tiempo real.</p>
+    </div>
+
+    <div class="cards cards-2">
+      <div class="card">
+        <div class="card-label">Instrumento</div>
+        <h3>Sismógrafo</h3>
+        <p>Convierte el movimiento mecánico del suelo en señales eléctricas mediante la inercia de una masa suspendida. Detecta eventos de magnitud inferior a 1.0 a decenas de km.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Instrumento</div>
+        <h3>Acelerógrafo</h3>
+        <p>Mide la aceleración del suelo en eventos muy intensos sin saturarse. Clave en ingeniería sísmica para evaluar el impacto en estructuras edificadas.</p>
+      </div>
+    </div>
+
+    <ul class="concept-list">
+      <li><strong>Red Sísmica Nacional (IGN)</strong>Más de 150 estaciones permanentes. Mayor densidad en el sureste peninsular, Pirineos y Canarias. Distancia entre sensores: 20-50 km.</li>
+      <li><strong>Red Sísmica Global (IRIS)</strong>Más de 3.000 estaciones internacionales. Detecta eventos &gt; 5.0 en cualquier punto del planeta con error epicentral &lt; 10 km.</li>
+      <li><strong>Transmisión de datos</strong>Fibra óptica, radio digital y enlaces satelitales. Retraso inferior a 5 segundos desde el evento hasta el centro de procesamiento.</li>
+      <li><strong>Formatos estándar</strong>SEED y QuakeML garantizan la interoperabilidad entre redes nacionales e internacionales (USGS, EMSC, ISC).</li>
+    </ul>
+
+    <div class="divider"></div>
+    <div class="section-header">
+      <h2 style="font-size:1.2rem;">Procesamiento automático STA/LTA</h2>
+    </div>
+    <div class="info-box">
+      El algoritmo <strong>STA/LTA</strong> (Short-Term Average / Long-Term Average) compara la energía sísmica en ventanas de tiempo cortas y largas. Cuando la relación supera un umbral, se registra la llegada de la onda con precisión de milisegundos.
+    </div>
+
+    <div class="cards cards-2">
+      <div class="card">
+        <div class="card-label">Escala de magnitud</div>
+        <h3>Magnitud local (M<sub>L</sub>)</h3>
+        <p>Basada en la amplitud máxima registrada con corrección por distancia al epicentro. Adecuada para terremotos regionales y próximos.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Escala de magnitud</div>
+        <h3>Magnitud momento (M<sub>w</sub>)</h3>
+        <p>Basada en el momento sísmico. Más estable físicamente y adecuada para eventos de gran magnitud. Mide la energía real liberada por la falla.</p>
+      </div>
+    </div>
+
+    <div class="info-box warm">
+      <strong>Alerta temprana sísmica:</strong> Las ondas P viajan más rápido que las S (causantes del daño). Esta diferencia genera una ventana de aviso de <strong>5 a 60 segundos</strong> para distancias de 10 a 100 km del foco.
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════ VOLCÁNICA ══════════════════════════════ -->
+  <section class="section" id="volcanica">
+    <div class="section-header">
+      <span class="section-num">03 · Vigilancia Volcánica</span>
+      <h2>Predicción de erupciones volcánicas</h2>
+      <p>Integración de datos sísmicos, geoquímicos y geodésicos para anticipar la actividad eruptiva.</p>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-label">Tipos de señal sísmica volcánica</div>
+        <h3>Clasificación de eventos</h3>
+        <ul style="font-size:0.85rem;color:var(--text-muted);padding-left:1rem;margin-top:0.5rem;display:grid;gap:0.4rem;">
+          <li><strong style="color:var(--accent)">Volcano-tectónicos (VT):</strong> Rotura de roca por empuje magmático. Frecuencias 5-15 Hz. Los más comunes.</li>
+          <li><strong style="color:var(--accent)">Largo período (LP):</strong> Resonancia de fluidos. Precursores de erupciones explosivas.</li>
+          <li><strong style="color:var(--accent)">Tremor volcánico:</strong> Vibración continua por movimiento de fluidos. El tremor armónico anuncia erupciones de lava.</li>
+          <li><strong style="color:var(--accent)">Eventos híbridos:</strong> Combinación de rotura de roca y movimiento de fluidos. Aparecen en transición eruptiva.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-header">
+      <h2 style="font-size:1.2rem;">Vigilancia geoquímica</h2>
+    </div>
+    <ul class="concept-list">
+      <li><strong>CO₂ (aviso más temprano)</strong>Aparece en suelo y manantiales semanas o meses antes de la erupción. Monitoreado con estaciones automáticas.</li>
+      <li><strong>Ratio SO₂/H₂S</strong>Funciona como termómetro interno. Si sube → temperatura del sistema magmático aumenta.</li>
+      <li><strong>Isótopos de helio ³He/⁴He</strong>Rastro de magma fresco desde el manto. Su aumento confirma intrusión magmática real.</li>
+      <li><strong>Aguas termales (pH, Tª, conductividad)</strong>Acidificación o calentamiento indica mayor aportación de gases magmáticos.</li>
+    </ul>
+
+    <div class="divider"></div>
+    <div class="section-header">
+      <h2 style="font-size:1.2rem;">Monitoreo geodésico</h2>
+    </div>
+    <div class="cards cards-2">
+      <div class="card">
+        <div class="card-label">Tecnología</div>
+        <h3>GPS permanente</h3>
+        <p>Mide deformación en 3D con precisión milimétrica. Detecta inflado por intrusión y deflado durante erupciones.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Tecnología</div>
+        <h3>InSAR satelital</h3>
+        <p>Sentinel-1 / ALOS-2. Imágenes cada 6 días con precisión &lt;1 cm. Mapas completos de deformación desde el espacio.</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-header">
+      <h2 style="font-size:1.2rem;">Niveles de alerta volcánica</h2>
+    </div>
+    <div class="alert-levels">
+      <div class="alert-level verde">
+        <div class="alert-color">VERDE</div>
+        <div class="alert-text"><strong>Actividad normal / basal</strong><span>Vigilancia rutinaria. Sin anomalías significativas.</span></div>
+      </div>
+      <div class="alert-level amarillo">
+        <div class="alert-color">AMARILLO</div>
+        <div class="alert-text"><strong>Actividad elevada / unrest</strong><span>Incremento de sismicidad o deformación. Monitoreo intensificado.</span></div>
+      </div>
+      <div class="alert-level naranja">
+        <div class="alert-color">NARANJA</div>
+        <div class="alert-text"><strong>Alta probabilidad de erupción</strong><span>Preparación de evacuaciones. Recursos movilizados.</span></div>
+      </div>
+      <div class="alert-level rojo">
+        <div class="alert-color">ROJO</div>
+        <div class="alert-text"><strong>Erupción inminente o en curso</strong><span>Evacuación ejecutada. Emergencia máxima activa.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════ TERRENO ══════════════════════════════ -->
+  <section class="section" id="terreno">
+    <div class="section-header">
+      <span class="section-num">04 · Movimientos del Terreno</span>
+      <h2>Predicción y vigilancia de deslizamientos</h2>
+      <p>Instrumentación geotécnica, teledetección y modelos predictivos para la estabilidad de laderas.</p>
+    </div>
+
+    <div class="cards cards-2">
+      <div class="card">
+        <div class="card-label">Instrumento clave</div>
+        <h3>Inclinómetro</h3>
+        <p>Detecta desplazamiento horizontal en profundidad. Precisión 0,02 mm/m. Identifica superficies de deslizamiento antes de la aparición de grietas visibles.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Instrumento clave</div>
+        <h3>Piezómetro</h3>
+        <p>Mide presión intersticial y nivel freático. Al cruzarlo con datos del inclinómetro, se determinan los umbrales de precipitación que disparan el movimiento.</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-header"><h2 style="font-size:1.2rem;">Teledetección para movimientos</h2></div>
+    <ul class="concept-list">
+      <li><strong>DInSAR (interferometría radar diferencial)</strong>Detecta desplazamientos superficiales con precisión milimétrica en la componente vertical. Cobertura regional desde el espacio.</li>
+      <li><strong>Sentinel-1 (Copernicus)</strong>Imágenes cada 6 días, resolución 5×20 m. Gratuito y accesible para regiones con recursos limitados.</li>
+      <li><strong>LiDAR aerotransportado</strong>Resolución 0,5-2 m, precisión altimétrica 5-15 cm. Detecta escarpes, grietas de tracción y cambios morfológicos incipientes.</li>
+    </ul>
+
+    <div class="divider"></div>
+    <div class="section-header"><h2 style="font-size:1.2rem;">Modelos de predicción</h2></div>
+
+    <div class="formula-box">
+      I = α · D<sup style="font-size:0.8em;">−β</sup>
+      <div class="formula-note">Umbral intensidad-duración de lluvia para deslizamientos. I = intensidad; D = duración; α y β = parámetros regionales calibrados.</div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tipo de modelo</th><th>Base</th><th>Ventaja</th><th>Limitación</th></tr></thead>
+        <tbody>
+          <tr><td>Empírico</td><td>Relaciones estadísticas históricas</td><td>Fácil implementación, bajo coste</td><td>Depende de calidad del catálogo histórico</td></tr>
+          <tr><td>Físico</td><td>Mecánica de suelos e hidrología</td><td>Mayor precisión física</td><td>Requiere parámetros geotécnicos detallados</td></tr>
+          <tr><td>Híbrido</td><td>Combina bases físicas + estadística regional</td><td>Mejor fiabilidad predictiva</td><td>Mayor complejidad de calibración</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="alert-levels" style="margin-top:1rem;">
+      <div class="alert-level verde"><div class="alert-color">VERDE</div><div class="alert-text"><strong>Normal</strong><span>Vigilancia rutinaria. Sin anomalías.</span></div></div>
+      <div class="alert-level amarillo"><div class="alert-color">AMARILLO</div><div class="alert-text"><strong>Precaución</strong><span>Riesgo aumenta. Monitoreo intensificado.</span></div></div>
+      <div class="alert-level naranja"><div class="alert-color">NARANJA</div><div class="alert-text"><strong>Alerta</strong><span>Alta probabilidad de movimiento. Evacuaciones preparadas.</span></div></div>
+      <div class="alert-level rojo"><div class="alert-color">ROJO</div><div class="alert-text"><strong>Alarma</strong><span>Movimiento inminente o en curso. Emergencia ejecutada.</span></div></div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════ METEOROLOGÍA ══════════════════════════════ -->
+  <section class="section" id="meteorologica">
+    <div class="section-header">
+      <span class="section-num">05 · Fenómenos Meteorológicos</span>
+      <h2>Predicción y vigilancia meteorológica</h2>
+      <p>Redes de observación automática, modelos numéricos y sistemas de detección de tormentas severas.</p>
+    </div>
+
+    <ul class="concept-list">
+      <li><strong>Redes de observación automática (EMA)</strong>Miden Tª, humedad, presión, viento, lluvia y radiación. Datos cada minuto. Espaciado &lt;25 km para fenómenos locales; hasta 100 km para sistemas sinópticos.</li>
+      <li><strong>Series climáticas de referencia</strong>Se necesitan ≥30 años para establecer valores normales. Para predicción inmediata: las últimas 12 horas son prioritarias.</li>
+      <li><strong>Redundancia instrumental</strong>Duplicación de sensores críticos en estaciones clave para detectar deriva instrumental en tiempo real.</li>
+    </ul>
+
+    <div class="divider"></div>
+    <div class="section-header"><h2 style="font-size:1.2rem;">Modelos de predicción numérica</h2></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Modelo</th><th>Resolución</th><th>Horizonte</th><th>Mejor uso</th></tr></thead>
+        <tbody>
+          <tr><td>ECMWF (global)</td><td>9 km</td><td>15 días (51 conjuntos)</td><td>Tendencias sinópticas 7-10 días</td></tr>
+          <tr><td>HARMONIE-AROME (AEMET)</td><td>2,5 km</td><td>48 horas</td><td>Tormentas locales, orografía, brisas</td></tr>
+          <tr><td>Modelos globales genéricos</td><td>10-25 km</td><td>7 días</td><td>Tendencias generales</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="info-box">
+      <strong>Límites de predictibilidad:</strong> Fenómenos sinópticos → 7-10 días. Sistemas convectivos → 6-12 h. Turbulencia → 2-4 h.
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-header"><h2 style="font-size:1.2rem;">Radar Doppler — Detección de tormentas severas</h2></div>
+
+    <div class="cards cards-2">
+      <div class="card">
+        <div class="card-label">Señal clave</div>
+        <h3>Reflectividad &gt;60 dBZ</h3>
+        <p>Indica granizo de gran tamaño o precipitaciones &gt;100 mm/h. Riesgo extremo de inundación en minutos.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Señal clave</div>
+        <h3>Mesociclón Doppler</h3>
+        <p>Giro &gt;20 m/s durante ≥10 minutos. Precursor casi seguro de supercélula o tornado.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Patrón visual</div>
+        <h3>Eco en gancho (Hook echo)</h3>
+        <p>Señal clásica de supercélula. Indica rotación intensa y posible formación de tornado.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Patrón visual</div>
+        <h3>Bow echo (eco en arco)</h3>
+        <p>Línea de tormentas en avance rápido con rachas destructivas de viento (derecho).</p>
+      </div>
+    </div>
+
+    <div class="info-box warm" style="margin-top:1rem;">
+      La red AEMET cuenta con <strong>15 radares</strong> de doble polarización en España. Diferencia entre lluvia, nieve y granizo analizando la forma de las partículas. Puede detectar residuos de objetos levantados por tornados activos.
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════ INCENDIOS ══════════════════════════════ -->
+  <section class="section" id="incendios">
+    <div class="section-header">
+      <span class="section-num">06 · Incendios Forestales</span>
+      <h2>Predicción y vigilancia de incendios</h2>
+      <p>Índices de peligro, torres automáticas, detección satelital e inspección preventiva.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="card-label">Índice internacional</div>
+      <h3>Fire Weather Index (FWI) — Sistema Canadiense</h3>
+      <p style="margin-top:0.4rem;font-size:0.85rem;color:var(--text-muted);">Integra temperatura, humedad relativa, viento y precipitación acumulada. Genera 6 componentes:</p>
+      <div class="table-wrap" style="margin-top:0.75rem;">
+        <table>
+          <thead><tr><th>Código</th><th>Qué mide</th></tr></thead>
+          <tbody>
+            <tr><td>FFMC</td><td>Humedad del combustible fino (hojarasca)</td></tr>
+            <tr><td>DMC</td><td>Humedad del combustible medio</td></tr>
+            <tr><td>DC</td><td>Humedad del combustible profundo (duff)</td></tr>
+            <tr><td>ISI</td><td>Índice de velocidad inicial de propagación</td></tr>
+            <tr><td>BUI</td><td>Disponibilidad total de combustible</td></tr>
+            <tr><td>FWI</td><td>Índice general de peligro meteorológico</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-header"><h2 style="font-size:1.2rem;">Torres y cámaras automáticas</h2></div>
+
+    <ul class="concept-list">
+      <li><strong>Cámaras 4K multiespectrales</strong>Espectro visible (humo diurno) + infrarrojo (calor nocturno). Detección de focos a más de 15 km. Zoom óptico hasta ×40.</li>
+      <li><strong>Deep learning de detección</strong>Entrenado con miles de imágenes de incendios reales. Distingue humo de nubes, niebla, polvo y vapor industrial. Precisión &gt;85 %, falsas alarmas &lt;5 %.</li>
+      <li><strong>Cuencas visuales (MDT)</strong>Las torres se ubican optimizando la cobertura territorial mediante modelos digitales del terreno, priorizando zonas con historial de incendio.</li>
+      <li><strong>Autonomía energética</strong>Paneles solares + baterías de respaldo + limpieza automática de lentes + estación meteorológica integrada.</li>
+    </ul>
+
+    <div class="divider"></div>
+    <div class="section-header"><h2 style="font-size:1.2rem;">Detección satelital de focos de calor</h2></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Satélite / Sensor</th><th>Resolución</th><th>Revisita</th><th>Uso principal</th></tr></thead>
+        <tbody>
+          <tr><td>MODIS (Terra/Aqua)</td><td>1 km</td><td>Cada 6 h</td><td>Alerta temprana + FRP (Potencia Radiativa del Fuego)</td></tr>
+          <tr><td>Sentinel-2 (Copernicus)</td><td>20 m</td><td>5 días</td><td>Mapeo preciso de perímetros quemados</td></tr>
+          <tr><td>Sentinel-3 (Copernicus)</td><td>Térmico avanzado</td><td>~1 día</td><td>Detección de focos activos con alta fidelidad</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="info-box">
+      <strong>Limitación clave:</strong> Los sensores actuales no detectan fuegos &lt;50-100 m². La combinación de múltiples plataformas reduce la brecha temporal a 2-6 horas. Las nubes y fuentes industriales pueden generar falsas alarmas → se usan máscaras automáticas.
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-header"><h2 style="font-size:1.2rem;">Inspección preventiva — Umbrales de activación</h2></div>
+    <div class="info-box warm">
+      Cuando <strong>FWI &gt; 30</strong> y <strong>humedad relativa &lt; 30 %</strong> → protocolos reforzados que pueden <strong>triplicar</strong> la frecuencia de inspecciones a instalaciones críticas y activar restricciones de actividades de riesgo.
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════ ALERTA TEMPRANA ══════════════════════════════ -->
+  <section class="section" id="alerta">
+    <div class="section-header">
+      <span class="section-num">07 · Alerta Temprana</span>
+      <h2>Sistemas de alerta temprana</h2>
+      <p>Umbrales críticos, protocolos de activación y plataformas multirriesgo integradas.</p>
+    </div>
+
+    <div class="info-box">
+      Los sistemas de alerta convierten los datos técnicos en <strong>decisiones operativas</strong>. Requieren tecnología de detección, modelos predictivos fiables y protocolos de comunicación ágiles coordinados entre administraciones.
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-header"><h2 style="font-size:1.2rem;">Determinación de umbrales críticos</h2></div>
+
+    <ul class="concept-list">
+      <li><strong>Calibración con datos históricos</strong>Se relacionan magnitudes físicas (lluvia, viento, aceleración sísmica) con los daños reales documentados en eventos pasados.</li>
+      <li><strong>Matrices de riesgo probabilístico</strong>Cruzan la probabilidad de ocurrencia con el impacto esperado para asignar niveles de alerta objetivos.</li>
+      <li><strong>Umbrales dinámicos estacionales</strong>Los umbrales pluviométricos para deslizamientos se reducen tras periodos secos (grietas de tracción) y en suelos ya saturados.</li>
+      <li><strong>Validación retrospectiva</strong>Balance óptimo entre falsas alarmas (erosionan la confianza) y eventos no detectados (comprometen la seguridad).</li>
+      <li><strong>Sistemas multivariante</strong>Para incendios: FWI + humedad de combustible + viento + estabilidad atmosférica. Para inundaciones: precipitación + predicción + drenaje + marea.</li>
+    </ul>
+
+    <div class="divider"></div>
+    <div class="section-header"><h2 style="font-size:1.2rem;">Estructura de activación de alertas</h2></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Nivel</th><th>Actor responsable</th><th>Función</th></tr></thead>
+        <tbody>
+          <tr><td>Técnico</td><td>Analistas y sensores automáticos</td><td>Confirmación y validación de la amenaza</td></tr>
+          <tr><td>Directivo</td><td>Directores de Protección Civil</td><td>Autorización estratégica de medidas</td></tr>
+          <tr><td>Operativo</td><td>Equipos de campo</td><td>Ejecución de evacuaciones y planes</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-header"><h2 style="font-size:1.2rem;">Plataformas multirriesgo — Claves técnicas</h2></div>
+
+    <div class="tags">
+      <span class="tag">middleware TCP/IP</span>
+      <span class="tag">MQTT</span>
+      <span class="tag">APIs REST</span>
+      <span class="tag">algoritmos de fusión</span>
+      <span class="tag">grafos de dependencia</span>
+      <span class="tag">efectos cascada</span>
+      <span class="tag">dashboards adaptativos</span>
+      <span class="tag">filtros de saturación</span>
+      <span class="tag">matrices RACI</span>
+      <span class="tag">lógica difusa</span>
+    </div>
+
+    <div class="cards cards-2">
+      <div class="card">
+        <div class="card-label">Concepto crítico</div>
+        <h3>Efectos cascada</h3>
+        <p>Un terremoto puede desencadenar el colapso de presas. Inundaciones prolongadas activan deslizamientos. Los grafos de dependencia permiten preposicionar recursos para amenazas derivadas.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Concepto crítico</div>
+        <h3>Mantenimiento (99,9 % disponibilidad)</h3>
+        <p>Verificaciones diarias · Calibraciones semanales · Revisión software mensual · Hardware trimestral · Baterías sustituidas cada 2 años.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════ COOPERACIÓN ══════════════════════════════ -->
+  <section class="section" id="cooperacion">
+    <div class="section-header">
+      <span class="section-num">08 · Cooperación Institucional</span>
+      <h2>Colaboración entre administraciones</h2>
+      <p>Marco legal, convenios técnicos y sistemas de comunicación a la población.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Norma</th><th>Contenido clave</th></tr></thead>
+        <tbody>
+          <tr><td>Ley 17/2015 Sistema Nacional Protección Civil</td><td>Competencias por subsidiariedad. Municipios → CCAA → Estado según magnitud del evento.</td></tr>
+          <tr><td>Real Decreto 407/1992</td><td>Criterios para activar el Plan Estatal y movilizar medios estatales.</td></tr>
+          <tr><td>Ley 40/2015 Régimen Jurídico Sector Público</td><td>Responsabilidad patrimonial en daños por fenómenos naturales con intervención multinivel.</td></tr>
+          <tr><td>Real Decreto 186/2008</td><td>Responsabilidad legal de AEMET como Servicio Meteorológico Nacional.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-header"><h2 style="font-size:1.2rem;">Convenios con organismos técnicos</h2></div>
+
+    <ul class="concept-list">
+      <li><strong>IGN — Sismicidad y geodesia</strong>Acceso a datos sísmicos en tiempo real, cartografía actualizada, calibración cruzada de instrumental y formación de técnicos municipales.</li>
+      <li><strong>AEMET — Meteorología operativa</strong>Productos específicos para emergencias, umbrales de precipitación adaptados a orografía local, estaciones automáticas en puntos estratégicos.</li>
+      <li><strong>CSIC — Investigación y tecnología</strong>Algoritmos de IA, interferometría radar, transferencia tecnológica. Convierte conocimiento científico en herramientas operativas de protección civil.</li>
+      <li><strong>ECMWF / Agencia Espacial Europea</strong>Productos satelitales especializados, modelos de predicción global y gestión de riesgos transfronterizos.</li>
+    </ul>
+
+    <div class="divider"></div>
+    <div class="section-header"><h2 style="font-size:1.2rem;">Comunicación a la población — Canales</h2></div>
+
+    <div class="cards cards-2">
+      <div class="card">
+        <div class="card-label">Tecnología avanzada</div>
+        <h3>Cell Broadcast</h3>
+        <p>Mensajes georreferenciados a todos los móviles de un área sin registro previo. No satura la red en crisis. Aparece directamente en pantalla.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Accesibilidad</div>
+        <h3>Diseño universal</h3>
+        <p>Subtítulos, lengua de signos, lectura fácil, sistemas vibratorios y traducción a idiomas predominantes en el territorio.</p>
+      </div>
+    </div>
+
+    <div class="info-box warm" style="margin-top:1rem;">
+      <strong>Síndrome del pastor mentiroso:</strong> Solo 3 falsas alarmas consecutivas pueden reducir la tasa de respuesta ciudadana hasta un <strong>40 %</strong>. La credibilidad del sistema es un activo crítico que debe protegerse.
+    </div>
+
+    <div class="info-box" style="margin-top:0.75rem;">
+      <strong>Mensaje eficaz = 4 elementos:</strong> (1) información precisa sobre el riesgo · (2) instrucciones concretas · (3) periodo de vigencia · (4) identificación nítida de la fuente oficial.
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════ CASOS PRÁCTICOS ══════════════════════════════ -->
+  <section class="section" id="casos">
+    <div class="section-header">
+      <span class="section-num">09 · Casos Prácticos</span>
+      <h2>Resolución de casos</h2>
+      <p>Pulsa sobre cada caso para ver el escenario y su solución razonada.</p>
+    </div>
+
+    <div class="caso-wrapper">
+
+      <!-- CASO 1 -->
+      <div class="caso">
+        <div class="caso-header" onclick="toggleCaso(this)">
+          <div>
+            <div class="caso-title">Caso 1 · Vacío en la red sísmica regional</div>
+            <div class="caso-subtitle">Detección y corrección de cobertura insuficiente</div>
+          </div>
+          <span class="caso-toggle">VER CASO →</span>
+        </div>
+        <div class="caso-body">
+          <div class="caso-scenario">
+            <strong>Escenario:</strong> La coordinadora técnica Elena analiza la geometría de la red sísmica de su comunidad autónoma. Detecta un vacío de cobertura de <strong>80 km</strong> en una zona con actividad sísmica emergente. La precisión de localización epicentral en esa área es de 15 km, lo que compromete la capacidad de emitir avisos fiables. Además, los datos de tres estaciones no llegan al centro de procesamiento en tiempo real por fallos en el sistema de comunicaciones.
+          </div>
+          <div class="caso-solution">
+            <span class="caso-solution-label">Solución</span>
+            <p>Para cerrar el vacío de cobertura y garantizar la localización tridimensional del hipocentro, Elena debe:</p>
+            <ul class="sol-steps">
+              <li>Identificar <strong>al menos 3 emplazamientos estratégicos</strong> que rodeen la zona vacía (se necesitan ≥4 estaciones para localización 3D fiable del hipocentro).</li>
+              <li>Negociar acuerdos con propietarios locales para instalar nuevas estaciones de banda ancha o sensores de período corto con alta ganancia.</li>
+              <li>Implementar <strong>comunicaciones redundantes</strong>: combinar fibra óptica + radio digital + enlace satelital de respaldo para garantizar latencia &lt;5 segundos.</li>
+              <li>Documentar la respuesta instrumental con calibraciones periódicas y registrar parámetros en formato SEED/QuakeML para compatibilidad con el IGN y redes internacionales.</li>
+              <li>Evaluar resultados a los 6 meses: la precisión de localización epicentral debería mejorar de 15 km a menos de 3-5 km en la zona de interés.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- CASO 2 -->
+      <div class="caso">
+        <div class="caso-header" onclick="toggleCaso(this)">
+          <div>
+            <div class="caso-title">Caso 2 · Reactivación volcánica — Sistema integrado</div>
+            <div class="caso-subtitle">Interpretación de señales múltiples y nivel de alerta</div>
+          </div>
+          <span class="caso-toggle">VER CASO →</span>
+        </div>
+        <div class="caso-body">
+          <div class="caso-scenario">
+            <strong>Escenario:</strong> El geodesta Miguel analiza datos del Teide durante un episodio de reactivación. Los receptores GPS del flanco norte muestran desplazamientos radiales de hasta <strong>4 cm</strong> en 3 meses con elevación vertical de 2 cm. Las imágenes Sentinel-1 confirman un patrón concéntrico de hinchamiento de 6 cm centrado bajo el cráter. Simultáneamente, las estaciones geoquímicas registran un incremento del flujo de CO₂ en suelo y la sismicidad local ha aumentado con predominio de eventos LP.
+          </div>
+          <div class="caso-solution">
+            <span class="caso-solution-label">Solución</span>
+            <p>La convergencia de señales en tres disciplinas (geodesia + geoquímica + sismología) confirma una reactivación real del sistema magmático:</p>
+            <ul class="sol-steps">
+              <li>Aplicar modelización Mogi a los datos de deformación: la fuente presión esférica a ~5 km de profundidad con incremento volumétrico de ~2×10⁶ m³ indica acumulación magmática significativa.</li>
+              <li>La combinación de eventos LP crecientes + CO₂ en ascenso + inflado acelerado es indicativa de magma ascendente. Se descarta calentamiento superficial por la relación ³He/⁴He.</li>
+              <li><strong>Activar nivel AMARILLO</strong> de alerta volcánica: monitoreo 24h, intensificación de la red de sensores, reunión del comité científico.</li>
+              <li>Emitir VAN (Notificación de Actividad Volcánica) interno y boletín público simplificado. Preparar protocolos de evacuación de zonas próximas al cráter.</li>
+              <li>Establecer umbrales de escalada a NARANJA: si la velocidad de deformación supera 1 mm/día o los LP aumentan un 50 % en 48 h.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- CASO 3 -->
+      <div class="caso">
+        <div class="caso-header" onclick="toggleCaso(this)">
+          <div>
+            <div class="caso-title">Caso 3 · Deslizamiento inminente tras lluvia persistente</div>
+            <div class="caso-subtitle">Activación del sistema de alerta por movimientos de ladera</div>
+          </div>
+          <span class="caso-toggle">VER CASO →</span>
+        </div>
+        <div class="caso-body">
+          <div class="caso-scenario">
+            <strong>Escenario:</strong> Tras 72 horas de precipitación continua, los inclinómetros de una ladera montañosa registran un desplazamiento acumulado de <strong>18 mm en 24 horas</strong> (umbral naranja: 10 mm/24h). Los piezómetros muestran el nivel freático a solo 0,8 m de la superficie (umbral histórico de rotura: 0,5 m). La previsión de AEMET indica otras 36 horas de lluvia moderada-fuerte. Una carretera nacional y un núcleo de 400 habitantes se encuentran en la zona de exposición.
+          </div>
+          <div class="caso-solution">
+            <span class="caso-solution-label">Solución</span>
+            <ul class="sol-steps">
+              <li><strong>Activar nivel NARANJA</strong> inmediatamente: los dos umbrales cuantitativos (inclinómetro + piezómetro) están superados de forma simultánea.</li>
+              <li>Notificar a través de cadena jerárquica: técnico → directivo de Protección Civil → operativos de campo. Activar SMS Cell Broadcast georreferenciado para los 400 habitantes.</li>
+              <li>Cortar el tráfico en la carretera nacional afectada y preparar recursos de evacuación preventiva del núcleo habitado.</li>
+              <li>Si en las próximas 6 horas el nivel freático supera los 0,5 m o la velocidad de desplazamiento se duplica → escalar a <strong>ROJO</strong> y ejecutar evacuación.</li>
+              <li>Mantener comunicación bidireccional con AEMET para actualizar la predicción pluviométrica cada 6 horas y ajustar los umbrales de escalada según la lluvia antecedente acumulada.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- CASO 4 -->
+      <div class="caso">
+        <div class="caso-header" onclick="toggleCaso(this)">
+          <div>
+            <div class="caso-title">Caso 4 · Incendio forestal detectado por satélite</div>
+            <div class="caso-subtitle">Verificación multicanal y dirección de medios aéreos</div>
+          </div>
+          <span class="caso-toggle">VER CASO →</span>
+        </div>
+        <div class="caso-body">
+          <div class="caso-scenario">
+            <strong>Escenario:</strong> El técnico Jorge recibe una alerta MODIS de anomalía térmica en zona remota de difícil acceso con un índice de confianza del <strong>90 %</strong> y alta FRP. El FWI del área supera 45, la humedad relativa es del 18 % y se prevén rachas de viento de 60 km/h. La cámara de la torre más próxima (12 km) confirma una columna de humo de desarrollo vertical activo. No hay acceso rodado en menos de 2 horas.
+          </div>
+          <div class="caso-solution">
+            <span class="caso-solution-label">Solución</span>
+            <ul class="sol-steps">
+              <li>Cruzar datos MODIS + cámara: la confirmación visual de humo activo + FRP elevada + confianza 90 % validan el incendio sin necesidad de inspección terrestre previa.</li>
+              <li>Solicitar imágenes Sentinel-2 más recientes disponibles para estimar el perímetro inicial y la dirección de avance según el gradiente topográfico y el viento.</li>
+              <li>Dirigir medios aéreos hacia las coordenadas de máxima emisión de calor. Dado que el acceso terrestre tarda ≥2 horas, los aéreos son el único recurso de ataque inicial.</li>
+              <li>Con FWI &gt;45 y HR &lt;20 %: activar <strong>nivel de alerta ROJO forestal</strong> para el sector. Notificar a municipios limítrofes para pre-evacuación de núcleos en la dirección del viento.</li>
+              <li>Tras la extinción, usar Sentinel-3 para mapear severidad de la quema y priorizar actuaciones de estabilización de suelos y reforestación.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- CASO 5 -->
+      <div class="caso">
+        <div class="caso-header" onclick="toggleCaso(this)">
+          <div>
+            <div class="caso-title">Caso 5 · Mantenimiento preventivo de estaciones automáticas</div>
+            <div class="caso-subtitle">Detección de descalibración y corrección de datos erróneos</div>
+          </div>
+          <span class="caso-toggle">VER CASO →</span>
+        </div>
+        <div class="caso-body">
+          <div class="caso-scenario">
+            <strong>Escenario:</strong> Durante la revisión trimestral del sistema de alerta de Aragón (45 estaciones), el responsable técnico Juan detecta que <strong>3 anemómetros</strong> muestran desviaciones superiores al 5 % respecto a referencias portátiles. Adicionalmente, la estación de Peñalara registra 15 °C en pleno enero mientras las estaciones vecinas marcan -2 °C, y los datos históricos confirman que la temperatura nocturna no ha bajado de 10 °C en los últimos 3 días. Los datos incorrectos han alimentado el modelo de predicción durante 72 horas.
+          </div>
+          <div class="caso-solution">
+            <span class="caso-solution-label">Solución</span>
+            <ul class="sol-steps">
+              <li>Consultar la cámara de vigilancia de Peñalara → sensor cubierto de hielo (actúa como aislante). Activar calefacción remota del sensor. Marcar los datos de los últimos 72 h con indicador de error y excluirlos de los análisis históricos y modelos.</li>
+              <li>Para los 3 anemómetros descalibrados: programar recalibración presencial inmediata. Documentar el patrón estacional (hielo invernal → descalibración) para anticipar revisiones en periodos de helada en años sucesivos.</li>
+              <li>Actualizar el firmware de comunicaciones en las 12 estaciones pendientes. Las pruebas de conectividad post-actualización deben confirmar mejora de al menos un 10 % en velocidad de transmisión de datos críticos.</li>
+              <li>Revisar qué predicciones o umbrales de alerta se emitieron basados en datos erróneos. Si afectaron a avisos públicos activos, emitir corrección a través de los mismos canales que se usaron para el aviso original.</li>
+              <li>Incorporar <strong>redundancia instrumental</strong> (sensor gemelo) en Peñalara por su criticidad en zona de alta montaña expuesta a heladas frecuentes.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- CASO 6 -->
+      <div class="caso">
+        <div class="caso-header" onclick="toggleCaso(this)">
+          <div>
+            <div class="caso-title">Caso 6 · Comunicación de alerta con falsas alarmas previas</div>
+            <div class="caso-subtitle">Gestión de la credibilidad del sistema y comunicación efectiva</div>
+          </div>
+          <span class="caso-toggle">VER CASO →</span>
+        </div>
+        <div class="caso-body">
+          <div class="caso-scenario">
+            <strong>Escenario:</strong> La coordinadora de Protección Civil de un municipio costero ha emitido en los últimos 2 meses <strong>3 alertas por inundación</strong> que no llegaron a materializarse, la última con evacuación preventiva de 800 personas. Ahora, ante una nueva situación de riesgo real confirmada (AEMET aviso rojo, radar meteorológico con reflectividades de 58 dBZ sobre el municipio y ríos al 90 % de capacidad), la respuesta ciudadana inicial es muy baja. El alcalde recibe llamadas cuestionando la necesidad de actuar.
+          </div>
+          <div class="caso-solution">
+            <span class="caso-solution-label">Solución</span>
+            <ul class="sol-steps">
+              <li>Activar <strong>Cell Broadcast</strong> georreferenciado con mensaje claro y estructurado: riesgo específico (inundación inminente), instrucción concreta (evacuar antes de las X horas), vigencia (hasta las X horas) e identificación de la fuente oficial.</li>
+              <li>Incluir en el mensaje referencias verificables: "Radar AEMET confirma precipitación superior a 80 mm/h. Ríos al 90 % de capacidad. Datos disponibles en [web oficial]." Esto diferencia esta alerta de las anteriores mediante evidencia objetiva accesible.</li>
+              <li>Movilizar megafonía urbana + coordinación con emisoras locales para difusión continua. La radio es prioritaria para población mayor con menor respuesta a alertas móviles.</li>
+              <li>Comunicar a través de perfiles institucionales en redes sociales el enlace a los datos en tiempo real (radar, aforo fluvial). La transparencia reduce la desconfianza generada por las alarmas anteriores.</li>
+              <li>Post-evento: elaborar informe de verificación con los 3 episodios previos, identificar por qué no se materializaron y recalibrar umbrales. Comunicar públicamente las mejoras aplicadas para recuperar la credibilidad institucional.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Realizado por V. López (@sanidadedtech) en <a href="https://sanidadedtech.es/" target="_blank" rel="noopener">Sanidad Edtech</a> · Material didáctico para T.S. Coordinación en Emergencias y Protección Civil
+</footer>
+
+<script>
+  function showSection(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function toggleCaso(header) {
+    const body = header.nextElementSibling;
+    const toggle = header.querySelector('.caso-toggle');
+    const isOpen = body.classList.contains('open');
+    body.classList.toggle('open', !isOpen);
+    toggle.textContent = isOpen ? 'VER CASO →' : 'CERRAR ↑';
+  }
+</script>
+
+</body>
+</html>
